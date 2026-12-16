@@ -535,8 +535,8 @@ class PafAnnotation:
         Peptide, internal and precursor ions need a sequence (embedded or from ``resolve()``).
         Without one only the ion offset is known, so this raises :class:`PaftacularError`.
         It also raises when the computed m/z is not greater than zero, for example when a
-        neutral loss removes more mass than the ion contains, or when an isotope shift below
-        the monoisotope leaves no positive mass.
+        neutral loss, an isotope shift below the monoisotope or a removed charge carrier takes
+        away more mass than the ion contains.
         """
         if self.sequence is None and isinstance(self.ion_type, PeptideIon | InternalFragment | PrecursorIon):
             raise PaftacularError(
@@ -545,14 +545,21 @@ class PafAnnotation:
             )
         mz = self.get_mass(monoisotopic=monoisotopic) / abs(self.charge)
         if mz <= 0:
-            # Name the component that took the mass away. Blaming neutral losses when the
-            # annotation has none sends the reader looking for something that is not there.
-            if self.neutral_losses and self.isotopes:
-                cause = "The neutral losses and the isotope shift leave no positive mass."
-            elif self.neutral_losses:
-                cause = "The neutral losses remove more mass than the ion contains."
-            elif self.isotopes:
-                cause = "The isotope shift leaves no positive mass."
+            # Name only the components that take mass away. A gained loss, an isotope shift
+            # above the monoisotope or an added adduct adds mass, so naming it misleads.
+            removers = []
+            if any(loss.count < 0 for loss in self.neutral_losses):
+                removers.append("the neutral losses")
+            if any(isotope.count < 0 for isotope in self.isotopes):
+                removers.append("the isotope shift below the monoisotope")
+            if not isinstance(self.ion_type, ChemicalFormula):
+                # A formula ion already lists every atom, so its carriers add or remove nothing
+                if any(adduct.count < 0 for adduct in self.adducts):
+                    removers.append("the removed adduct carriers")
+                elif not self.adducts and self.charge < 0:
+                    removers.append("the protons removed for the negative charge")
+            if removers:
+                cause = f"No positive mass is left after {' and '.join(removers)}."
             else:
                 cause = "The ion has no positive mass of its own."
             raise PaftacularError(
