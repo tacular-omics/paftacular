@@ -395,6 +395,16 @@ def test_negative_charge_composition_removes_hydrogens(charge):
     assert signed == expected
 
 
+# Unimod lists rounded masses. Allow modest headroom over the measured differences
+# from elemental masses (5.66e-7 Da monoisotopic and 2.48e-4 Da average).
+@pytest.mark.parametrize(("mono", "bound"), [(True, 1e-6), (False, 3e-4)])
+@pytest.mark.parametrize("text", ["y5{PEPTI}", "y5{PEPT[Oxidation]I}", "y5{PEPT[Phospho]I}", "y5{PEPT[Carbamidomethyl]I}", "y5{PEPTI}-[Hex]"])
+def test_unimod_composition_mass_rounding(text, mono, bound):
+    annotation = pft.parse(text)
+    mass = sum(e.get_mass(monoisotopic=mono) * n for e, n in annotation.comp().items()) - annotation.charge * ELECTRON_MASS
+    assert abs(mass - annotation.get_mass(monoisotopic=mono)) <= bound
+
+
 # Immonium residues
 
 _CO = _formula_mass("CO")
