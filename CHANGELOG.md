@@ -5,9 +5,10 @@
 ### Fixed
 
 - The `PaftacularError` that `PafAnnotation.mz()` raises for a non-positive m/z blamed neutral
-  losses in every case, including annotations that have none. It now names what took the mass
-  away: the neutral losses, an isotope shift below the monoisotope, or both. No computed value
-  changes.
+  losses in every case, including annotations that have none. It now names only what took the
+  mass away: the neutral losses, an isotope shift below the monoisotope, removed adduct carriers
+  (`[M-2H]`), or the protons a negative charge removes. A gained loss, an isotope shift above the
+  monoisotope or an added adduct is never named. No computed value changes.
 
 ## [2.2.0] (2026-11-16)
 

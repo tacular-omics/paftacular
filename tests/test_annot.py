@@ -686,17 +686,29 @@ def test_mz_raises_when_not_positive_but_get_mass_is_unchanged(text, mass):
     ("text", "cause"),
     [
         # mzPAF 4.6 allows an isotope below the monoisotope, which for a 2 Da ion leaves nothing
-        ("r[sidechain_G]-3i", "The isotope shift leaves no positive mass."),
-        ("IY-[Hex]", "The neutral losses remove more mass than the ion contains."),
-        ("r[sidechain_G]-H-3i", "The neutral losses and the isotope shift leave no positive mass."),
+        ("r[sidechain_G]-3i", "No positive mass is left after the isotope shift below the monoisotope."),
+        ("IY-[Hex]", "No positive mass is left after the neutral losses."),
+        ("r[sidechain_G]-H-3i", "No positive mass is left after the neutral losses and the isotope shift below the monoisotope."),
+        # the +i adds mass, so only the loss is named
+        ("IY-[Hex]+i", "No positive mass is left after the neutral losses."),
+        # a gained water adds mass, so only the lost hexose is named
+        ("IY+H2O-[Hex]", "No positive mass is left after the neutral losses."),
+        # the two removed protons take the mass, and the +i pushes the other way
+        ("r[sidechain_G][M-2H]^-2", "No positive mass is left after the removed adduct carriers."),
+        ("r[sidechain_G]+i[M-2H]^-2", "No positive mass is left after the removed adduct carriers."),
+        # with no adducts, a negative charge removes protons
+        ("r[sidechain_G]^-2", "No positive mass is left after the protons removed for the negative charge."),
     ],
 )
 def test_mz_names_the_component_that_took_the_mass(text, cause):
-    """The message must not blame neutral losses when the annotation carries none."""
+    """The message names only the components that take mass away, never one that adds it."""
     annotation = parse(text)
     with pytest.raises(PaftacularError, match="not greater than zero") as error:
         annotation.mz()
-    assert cause in str(error.value), str(error.value)
+    message = str(error.value)
+    assert cause in message, message
+    if "+i" in text:
+        assert "isotope" not in message, message
 
 
 def test_mz_positive_cases_are_unchanged():
