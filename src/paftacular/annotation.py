@@ -111,8 +111,9 @@ def _sequence_mass(annot: pt.ProFormaAnnotation, monoisotopic: bool) -> float:
     """The neutral mass of a sequence's residues and modifications, as peptacular computes it.
 
     A named modification (Unimod, PSI-MOD, RESID, XLMOD, GNO) adds its listed database mass,
-    the same rule as peptacular. Unimod lists rounded masses, so the charge-corrected
-    mass of ``comp()`` can differ from ``get_mass()``. For the tested modifications and
+    the same rule as peptacular. Unimod rounds its monoisotopic masses to 6 decimals and its
+    average masses to 4, and its average masses also come from different atomic weights than
+    tacular's, so the charge-corrected mass of ``comp()`` can differ from ``get_mass()``. For the tested modifications and
     reference losses, the difference is at most 1e-6 Da for monoisotopic masses and
     3e-4 Da for average masses.
     """

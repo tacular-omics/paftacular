@@ -395,7 +395,7 @@ def test_negative_charge_composition_removes_hydrogens(charge):
     assert signed == expected
 
 
-# Unimod lists rounded masses. Allow modest headroom over the measured differences
+# Unimod rounds its listed masses, and its average masses use other atomic weights. Allow modest headroom over the measured differences
 # from elemental masses (5.66e-7 Da monoisotopic and 2.48e-4 Da average).
 @pytest.mark.parametrize(("mono", "bound"), [(True, 1e-6), (False, 3e-4)])
 @pytest.mark.parametrize("text", ["y5{PEPTI}", "y5{PEPT[Oxidation]I}", "y5{PEPT[Phospho]I}", "y5{PEPT[Carbamidomethyl]I}", "y5{PEPTI}-[Hex]"])

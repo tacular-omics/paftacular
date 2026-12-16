@@ -5,7 +5,8 @@
 ### Documentation
 
 - Clarify how rounded Unimod masses affect the difference between `comp()` and
-  `get_mass()` for monoisotopic and average masses.
+  `get_mass()` for monoisotopic and average masses. The average-mass gap also comes from
+  Unimod using different atomic weights than tacular, not from rounding alone.
 
 ### Changed
 
