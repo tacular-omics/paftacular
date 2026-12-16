@@ -104,3 +104,37 @@ def test_clear_caches_empties_the_analyte_parse_cache():
     assert resolution._parse_analyte.cache_info().currsize == 1
     parser._clear_caches()
     assert resolution._parse_analyte.cache_info().currsize == 0
+
+
+def test_clear_caches_empties_the_sequence_composition_cache():
+    pytest.importorskip("peptacular")
+    from paftacular.annotation import _cached_sequence_comp
+
+    annotation = pft.parse("y5{PEPTI}")
+    annotation.comp()
+    annotation.comp()
+    assert _cached_sequence_comp.cache_info().hits == 1
+    assert _cached_sequence_comp.cache_info().currsize == 1
+    parser._clear_caches()
+    assert _cached_sequence_comp.cache_info().currsize == 0
+
+
+def test_mutating_composition_does_not_affect_later_calls():
+    pytest.importorskip("peptacular")
+    annotation = pft.parse("y5{PEPTI}")
+    composition = annotation.comp()
+    expected = composition.copy()
+    composition.clear()
+    assert annotation.comp() == expected
+
+
+def test_sequence_composition_distinguishes_labile_modifications():
+    pytest.importorskip("peptacular")
+    assert pft.parse("y2{{Glycan:Hex}PE}").comp() == pft.parse("y2{PE}").comp()
+    assert pft.parse("p").resolve("{Glycan:Hex}PE").comp() != pft.parse("p").resolve("PE").comp()
+
+
+def test_side_chain_composition_ignores_cached_sequence_modifications():
+    pytest.importorskip("peptacular")
+    pft.parse("y3{S[Phospho]EK}").comp()
+    assert pft.parse("v3{S[Phospho]EK}").comp() == pft.parse("v3{SEK}").comp()

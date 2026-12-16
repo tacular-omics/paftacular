@@ -3,6 +3,7 @@
 import argparse
 import statistics
 import time
+import timeit
 import tracemalloc
 
 import paftacular as p
@@ -33,6 +34,22 @@ def main():
     retained, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
     print(f"Unique references: {len(paf_parser._ION_CACHE)} cached, {retained / 1024:.0f} KiB retained, {peak / 1024:.0f} KiB peak")
+
+    annotation = p.parse("y5{PEPTI}")
+    try:
+        annotation.get_mass()
+        annotation.comp()
+    except ImportError:
+        print("Skipping sequence calculations because peptacular is unavailable.")
+        return
+
+    def median_us(calculate):
+        samples = timeit.repeat(calculate, repeat=5, number=args.count)
+        return statistics.median(samples) / args.count * 1e6
+
+    mass = median_us(annotation.get_mass)
+    comp = median_us(annotation.comp)
+    print(f"y5{{PEPTI}}: get_mass() {mass:.2f} microseconds, comp() {comp:.2f} microseconds ({comp / mass:.2f}x)")
 
 
 if __name__ == "__main__":

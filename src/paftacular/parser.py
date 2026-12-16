@@ -5,7 +5,7 @@ import threading
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
-from .annotation import PafAnnotation
+from .annotation import PafAnnotation, _cached_sequence_comp
 from .comps import (
     Adduct,
     ChemicalFormula,
@@ -165,7 +165,7 @@ _MASS_ERROR_CACHE: _BoundedCache[MassError] = _BoundedCache(_mass_error)
 
 
 def _clear_caches() -> None:
-    """Empty every parser cache and the analyte parse cache (for tests and memory measurements)."""
+    """Clear parser, analyte parse and sequence composition caches for tests and memory measurements."""
     from .resolution import _parse_analyte  # imported here, since resolution imports no parser name
 
     with _CACHE_LOCK:
@@ -173,6 +173,7 @@ def _clear_caches() -> None:
     for cache in (_LOSS_CACHE, _ISOTOPE_CACHE, _ADDUCT_CACHE, _MASS_ERROR_CACHE):
         cache.clear()
     _parse_analyte.cache_clear()
+    _cached_sequence_comp.cache_clear()
 
 
 def _build_annotation(match: re.Match[str]) -> PafAnnotation:
