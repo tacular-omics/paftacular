@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `PafAnnotation.comp()` now caches sequence compositions to speed up repeated calculations.
+  Each call still returns a fresh `Counter`. Results and the public API are unchanged.
+
 ### Fixed
 
 - The `PaftacularError` that `PafAnnotation.mz()` raises for a non-positive m/z blamed neutral

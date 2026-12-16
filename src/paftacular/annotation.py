@@ -132,6 +132,14 @@ def _cached_sequence_mass(sequence: str, monoisotopic: bool, keep_labile: bool) 
     return _sequence_mass(annot if keep_labile else _without_labile(annot), monoisotopic)
 
 
+@lru_cache(maxsize=4096)
+def _cached_sequence_comp(sequence: str, keep_labile: bool) -> tuple[tuple[ElementInfo, int], ...]:
+    annot = _parse_proforma(sequence)
+    if not keep_labile:
+        annot = _without_labile(annot)
+    return tuple(annot.comp(ion_type="n").items())
+
+
 def _removed_carrier_atoms(charge: int, adducts: tuple[Adduct, ...]) -> Counter[ElementInfo]:
     """The atoms charge carriers remove from a neutral ion, as negative counts.
 
@@ -607,7 +615,12 @@ class PafAnnotation:
             comp.update(isotope.composition)
 
         if annot is not None:
-            comp.update(annot.comp(ion_type="n"))
+            if ion_comp is None and (sequence := self.sequence) is not None:
+                for element, count in _cached_sequence_comp(sequence, isinstance(self.ion_type, PrecursorIon)):
+                    comp[element] += count
+            else:
+                # Side-chain ions can lose modifications still present in the sequence text.
+                comp.update(annot.comp(ion_type="n"))
 
         # Consume ordinary atoms when an isotope delta removes the monoisotope.
         # Keep genuine deficits when the annotation provides insufficient context.
