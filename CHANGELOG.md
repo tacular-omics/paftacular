@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Documentation
+
+- Clarify how rounded Unimod masses affect the difference between `comp()` and
+  `get_mass()` for monoisotopic and average masses.
+
 ### Changed
 
 - `PafAnnotation.comp()` now caches sequence compositions to speed up repeated calculations.

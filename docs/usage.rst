@@ -715,9 +715,11 @@ the same rule as peptacular. Fragment and precursor ions, including neutral loss
 peaks, agree with peptacular 5 to 1e-9 Da. A global isotope label (``<13C>``, ``<15N>``) uses composition in both packages.
 Unimod reference names (``r[Hex]``) use the listed 6-decimal mass, while mzPAF
 reference-list entries (``r[TMT6plex]``) keep their exact formula masses. Labile
-modifications (``{Glycan:Hex}``) count only for precursor ions: fragments lose them. The listed
-mass is rounded (Oxidation is 15.994915, its composition gives 15.99491462), so the mass of
-``comp()`` can differ from ``get_mass()`` by up to about 1e-6 Da for a named modification.
+modifications (``{Glycan:Hex}``) count only for precursor ions: fragments lose them. Unimod
+lists rounded masses. For Oxidation, the listed monoisotopic mass is 15.994915 Da
+and the composition gives 15.99491462 Da. For the tested modifications and reference
+losses, the charge-corrected mass of ``comp()`` differs from ``get_mass()`` by at most
+1e-6 Da for monoisotopic masses and 3e-4 Da for average masses.
 Composition is used only for modifications with no listed mass, such as formulas.
 Formula ions already describe the charged species' atoms. Their adducts label
 charge carriers without adding atoms. Other supported ions add the specified
