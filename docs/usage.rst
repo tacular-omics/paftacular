@@ -716,8 +716,12 @@ peaks, agree with peptacular 5 to 1e-9 Da. A global isotope label (``<13C>``, ``
 Unimod reference names (``r[Hex]``) use the listed 6-decimal mass, while mzPAF
 reference-list entries (``r[TMT6plex]``) keep their exact formula masses. Labile
 modifications (``{Glycan:Hex}``) count only for precursor ions: fragments lose them. Unimod
-lists rounded masses. For Oxidation, the listed monoisotopic mass is 15.994915 Da
-and the composition gives 15.99491462 Da. For the tested modifications and reference
+lists monoisotopic masses to 6 decimals, so for Oxidation the listed 15.994915 Da differs from
+the 15.99491462 Da of its composition by rounding alone. Average masses differ for two reasons:
+Unimod lists them to 4 decimals (up to 5e-5 Da of rounding), and it computed them from
+different atomic weights than tacular uses. Carbamidomethyl shows the second: listed 57.0513 Da,
+57.051402 Da from tacular's element masses, a gap of 1.02e-4 Da that rounding cannot explain.
+For the tested modifications and reference
 losses, the charge-corrected mass of ``comp()`` differs from ``get_mass()`` by at most
 1e-6 Da for monoisotopic masses and 3e-4 Da for average masses.
 Composition is used only for modifications with no listed mass, such as formulas.
