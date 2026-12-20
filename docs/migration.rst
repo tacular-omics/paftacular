@@ -169,8 +169,9 @@ Behaviour changes
   (formula modifications, glycans), and under a global isotope label (``<13C>``, ``<15N>``)
   in both packages. Unimod reference names (``r[Hex]``, ``-[Hex]``) use the listed 6-decimal
   mass too. mzPAF reference-list entries (``r[TMT6plex]``) keep their exact formula masses. ``comp()`` is
-  unchanged, so the mass summed from ``comp()`` can differ from ``get_mass()`` by up to
-  ~1e-6 Da for a named modification, because the listed mass is rounded.
+  unchanged, so the mass summed from ``comp()`` can differ from ``get_mass()`` for a named
+  modification, by at most 1e-6 Da for monoisotopic and 3e-4 Da for average masses (see
+  :doc:`usage`).
 - **Labile modifications.** A labile modification (``{Glycan:Hex}PEPTIDEK``) is lost on
   fragmentation, as ProForma defines it and peptacular computes it. Fragment ions no longer
   add its mass. Precursor ions keep it.

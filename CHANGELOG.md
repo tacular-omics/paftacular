@@ -6,12 +6,14 @@
 
 - Clarify how rounded Unimod masses affect the difference between `comp()` and
   `get_mass()` for monoisotopic and average masses. The average-mass gap also comes from
-  Unimod using different atomic weights than tacular, not from rounding alone.
+  Unimod using different atomic weights than tacular, not from rounding alone. The bound for
+  each convention and its test were contributed by hunkyukang (#103).
 
 ### Changed
 
 - `PafAnnotation.comp()` now caches sequence compositions to speed up repeated calculations.
   Each call still returns a fresh `Counter`. Results and the public API are unchanged.
+  Contributed by hunkyukang (#102).
 
 ### Fixed
 
