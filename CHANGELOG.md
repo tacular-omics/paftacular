@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.1] (2026-12-19)
+
 ### Documentation
 
 - Clarify how rounded Unimod masses affect the difference between `comp()` and
